@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	VERSION = "2.1-k8s"
+	VERSION = "2.2-k8s"
 	PORT    = "8080"
 )
 

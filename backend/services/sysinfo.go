@@ -13,13 +13,17 @@ import (
 
 const CHECK_INTERVAL = 1500 * time.Millisecond
 
-var current_info = models.SysInfo{}
-var err error
+var currentInfo = models.SysInfo{}
+var fetchError error
 
 func StartInfoFetching(m *sync.Mutex) {
 	for {
+		newInfo, newError := FetchSysInfo()
 		m.Lock()
-		current_info, err = FetchSysInfo()
+		if newError == nil {
+			currentInfo = newInfo
+		} 
+		fetchError = newError
 		m.Unlock()
 		time.Sleep(8500 * time.Millisecond)
 	}
@@ -28,13 +32,13 @@ func StartInfoFetching(m *sync.Mutex) {
 func FetchSysInfo() (models.SysInfo, error) {
 	cpu_load_percent, err := cpu.Percent(CHECK_INTERVAL, false)
 	if err != nil {
-		return models.SysInfo{}, nil
+		return models.SysInfo{}, err
 	}
 
 	tempSensors, err := sensors.SensorsTemperatures()
 	var cpu_temp float64
 	if err != nil {
-		return models.SysInfo{}, nil
+		return models.SysInfo{}, err
 	}
 
 	for _, v := range tempSensors {
@@ -59,7 +63,8 @@ func FetchSysInfo() (models.SysInfo, error) {
 
 func GetSysInfo(m *sync.Mutex) (models.SysInfo, error) {
 	m.Lock()
-	new_info := current_info
+	new_info := currentInfo
+	new_err := fetchError
 	m.Unlock()
-	return new_info, nil
+	return new_info, new_err
 }

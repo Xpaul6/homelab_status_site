@@ -23,6 +23,7 @@ func MCStatusHandler() gin.HandlerFunc {
 			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch server status"})
 			return
 		}
+		defer resp.Body.Close()
 		if resp.StatusCode == http.StatusServiceUnavailable {
 			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Data API unavalible"})
 			return
@@ -42,11 +43,12 @@ func MCStatusHandler() gin.HandlerFunc {
 func WebsiteStatusHandler() gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		address := ctx.Query("address")
-		_, err := http.Get(address)
+		resp, err := http.Get(address)
 		if err != nil {
 			ctx.JSON(http.StatusServiceUnavailable, gin.H{"error": fmt.Sprintf("Cannot reach %s", address)})
 			return
 		}
+		defer resp.Body.Close()
 		ctx.Status(http.StatusOK)
 	}
 }
