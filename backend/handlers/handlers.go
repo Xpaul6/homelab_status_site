@@ -9,15 +9,21 @@ import (
 	"log"
 	"net/http"
 	"sync"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
+
+var probeClient = &http.Client{
+	Timeout: 1500 * time.Millisecond,
+	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+}
 
 func MCStatusHandler() gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		address := ctx.Param("address")
 
-		resp, err := http.Get(fmt.Sprintf("https://api.mcstatus.io/v2/status/java/%s", address))
+		resp, err := probeClient.Get(fmt.Sprintf("https://api.mcstatus.io/v2/status/java/%s", address))
 		if err != nil {
 			log.Print(err.Error())
 			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch server status"})
@@ -43,8 +49,8 @@ func MCStatusHandler() gin.HandlerFunc {
 func WebsiteStatusHandler() gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		address := ctx.Query("address")
-		resp, err := http.Get(address)
-		if err != nil {
+		resp, err := probeClient.Get(address)
+		if err != nil && resp.StatusCode >= 500 {
 			ctx.JSON(http.StatusServiceUnavailable, gin.H{"error": fmt.Sprintf("Cannot reach %s", address)})
 			return
 		}
