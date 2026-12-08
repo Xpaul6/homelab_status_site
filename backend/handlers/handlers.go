@@ -15,7 +15,7 @@ import (
 )
 
 var probeClient = &http.Client{
-	Timeout: 1500 * time.Millisecond,
+	Timeout:       1500 * time.Millisecond,
 	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 }
 
@@ -26,7 +26,7 @@ func MCStatusHandler() gin.HandlerFunc {
 		resp, err := probeClient.Get(fmt.Sprintf("https://api.mcstatus.io/v2/status/java/%s", address))
 		if err != nil {
 			log.Print(err.Error())
-			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch server status"})
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Sprintf("Failed to fetch server status: %s", err.Error())})
 			return
 		}
 		defer resp.Body.Close()
@@ -35,13 +35,16 @@ func MCStatusHandler() gin.HandlerFunc {
 			return
 		}
 
-		bodyBytes, _ := io.ReadAll(resp.Body)
+		bodyBytes, err := io.ReadAll(resp.Body)
+		if err != nil {
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
 		body := models.MCInfo{}
 		if err := json.Unmarshal(bodyBytes, &body); err != nil {
 			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Incompatible data structure"})
 			return
 		}
-		resp.Body.Close()
 		ctx.JSON(http.StatusOK, body)
 	}
 }
