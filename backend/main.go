@@ -22,7 +22,8 @@ func init() {
 }
 
 func main() {
-	go services.StartInfoFetching(&sysInfoMutex)
+	// Starting parallel system information updating
+	go services.StartSysInfoFetching(&sysInfoMutex)
 
 	router := gin.Default()
 	router.GET("/healthz", func(ctx *gin.Context) {

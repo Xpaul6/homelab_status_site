@@ -16,7 +16,7 @@ const CHECK_INTERVAL = 1500 * time.Millisecond
 var currentInfo = models.SysInfo{}
 var fetchError error
 
-func StartInfoFetching(m *sync.Mutex) {
+func StartSysInfoFetching(m *sync.Mutex) {
 	for {
 		newInfo, newError := FetchSysInfo()
 		m.Lock()
