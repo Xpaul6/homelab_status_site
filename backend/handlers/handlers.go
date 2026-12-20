@@ -53,7 +53,7 @@ func WebsiteStatusHandler() gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		address := ctx.Query("address")
 		resp, err := probeClient.Get(address)
-		if err != nil && resp.StatusCode >= 500 {
+		if err != nil || resp.StatusCode >= 400 {
 			ctx.JSON(http.StatusServiceUnavailable, gin.H{"error": fmt.Sprintf("Cannot reach %s", address)})
 			return
 		}
