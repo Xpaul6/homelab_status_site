@@ -105,7 +105,18 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - http:
+    - host: homelab.513kb.ru
+      http:
+        paths:
+          - path: "/dashboard(/|$)(.*)"
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: dashboard-frontend-svc
+                port:
+                  number: 5555
+    - host: homelab.513kb.online
+      http:
         paths:
           - path: "/dashboard(/|$)(.*)"
             pathType: ImplementationSpecific
